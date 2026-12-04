@@ -9,6 +9,7 @@
 //      - Asserts GLM-5.4 has exact effort levels ['low', 'high', 'max'] (no medium).
 //      - Asserts GLM-4.7 and GLM-5V-Turbo have thinking: true without supportsReasoningEffort.
 //      - Asserts DeepSeek V4 has 384K max output (393,216) and derived input (606,784).
+//      - Asserts MiniMax lists MiniMax-M4 (1M, 128K out) then MiniMax-M3.1-Flash (1M, 512K out), bare ids.
 //      - Asserts Kimi model ids are bare (k3.1-pro) with no [1m] suffix.
 //      - Asserts Google Gemini models are under chat-completions.
 //      - Asserts removed models (glm-5.3, deepseek-reasoner, deepseek-chat, qwen3.7-max, MiniMax-Text-01) are absent.
@@ -199,7 +200,7 @@ for (const p of providers) {
     check(`[${p.id}/${cfgM.id}] apiType is valid`, cfgM.apiType === 'messages' || cfgM.apiType === 'chat-completions');
   }
 }
-check('total models verified across all active providers', totalModelsChecked === 23, `total=${totalModelsChecked}`);
+check('total models verified across all active providers', totalModelsChecked === 24, `total=${totalModelsChecked}`);
 
 const testCfg = [providerToConfig(providers[0], [providers[0].models[0]], 'old-key')];
 const existingIdx = findGroupIndex(testCfg, providers[0].id);
@@ -275,6 +276,12 @@ check('MiniMax model id carries no context suffix', mmGroup.models.every((m) => 
 check('MiniMax M3.1-Flash is 1M context with 512K output', mmFlash?.maxInputTokens + mmFlash?.maxOutputTokens === 1000000 && mmFlash?.maxOutputTokens === 524288, `out=${mmFlash?.maxOutputTokens}`);
 check('MiniMax M3.1-Flash reasoning effort includes max', Array.isArray(mmFlash?.supportsReasoningEffort) && mmFlash.supportsReasoningEffort.includes('max'), JSON.stringify(mmFlash?.supportsReasoningEffort));
 check('MiniMax vision backend model matches the provider model id', mmVision?.model === 'MiniMax-M3.1-Flash', `got ${mmVision?.model}`);
+// MiniMax-M4: listed first (picker default), 1M context with 128K output per MiniMax's OpenCode M-Plan setup
+const mmM4 = mmGroup.models.find((m) => m.id === 'MiniMax-M4');
+check('MiniMax group lists exactly M4 then M3.1-Flash', mmGroup.models.map((m) => m.id).join(',') === 'MiniMax-M4,MiniMax-M3.1-Flash', mmGroup.models.map((m) => m.id).join(','));
+check('MiniMax-M4 is 1M context with 128K output', mmM4?.maxInputTokens + mmM4?.maxOutputTokens === 1000000 && mmM4?.maxOutputTokens === 131072, `out=${mmM4?.maxOutputTokens}`);
+check('MiniMax-M4 has vision, tools and thinking enabled', mmM4?.vision === true && mmM4?.toolCalling === true && mmM4?.thinking === true);
+check('MiniMax-M4 reasoning effort is [low, medium, high, max]', JSON.stringify(mmM4?.supportsReasoningEffort) === JSON.stringify(['low', 'medium', 'high', 'max']), JSON.stringify(mmM4?.supportsReasoningEffort));
 
 // Kimi bare model ID check
 const kimiGroup = providerToConfig(providers.find((p) => p.id === 'kimi'), providers.find((p) => p.id === 'kimi').models);
