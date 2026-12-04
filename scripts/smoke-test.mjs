@@ -9,7 +9,7 @@
 //      - Asserts GLM-5.4 has exact effort levels ['low', 'high', 'max'] (no medium).
 //      - Asserts GLM-4.7 and GLM-5V-Turbo have thinking: true without supportsReasoningEffort.
 //      - Asserts DeepSeek V4 has 384K max output (393,216) and derived input (606,784).
-//      - Asserts MiniMax lists MiniMax-M4 (1M, 128K out) then MiniMax-M3.1-Flash (1M, 512K out), bare ids.
+//      - Asserts MiniMax lists MiniMax-M4 then MiniMax-M3.1-Flash, both 512K window (384K in, 128K out), bare ids.
 //      - Asserts Kimi model ids are bare (k3.1-pro) with no [1m] suffix.
 //      - Asserts Google Gemini models are under chat-completions.
 //      - Asserts removed models (glm-5.3, deepseek-reasoner, deepseek-chat, qwen3.7-max, MiniMax-Text-01) are absent.
@@ -273,13 +273,14 @@ const mmVision = VISION_BACKENDS.find((b) => b.providerId === 'minimax');
 check('MiniMax-Text-01 is removed', !mmGroup.models.some((m) => m.id === 'MiniMax-Text-01'));
 check('MiniMax-M3.1-Flash is present', !!mmFlash);
 check('MiniMax model id carries no context suffix', mmGroup.models.every((m) => !m.id.includes('[')), mmGroup.models.map((m) => m.id).join(','));
-check('MiniMax M3.1-Flash is 1M context with 512K output', mmFlash?.maxInputTokens + mmFlash?.maxOutputTokens === 1000000 && mmFlash?.maxOutputTokens === 524288, `out=${mmFlash?.maxOutputTokens}`);
+check('MiniMax M3.1-Flash uses the 512K client window (384K in / 128K out)', mmFlash?.maxInputTokens === 393216 && mmFlash?.maxOutputTokens === 131072, `in=${mmFlash?.maxInputTokens} out=${mmFlash?.maxOutputTokens}`);
 check('MiniMax M3.1-Flash reasoning effort includes max', Array.isArray(mmFlash?.supportsReasoningEffort) && mmFlash.supportsReasoningEffort.includes('max'), JSON.stringify(mmFlash?.supportsReasoningEffort));
 check('MiniMax vision backend model matches the provider model id', mmVision?.model === 'MiniMax-M3.1-Flash', `got ${mmVision?.model}`);
-// MiniMax-M4: listed first (picker default), 1M context with 128K output per MiniMax's OpenCode M-Plan setup
+// MiniMax-M4: listed first (picker default), MiniMax's recommended 512K client window with
+// 128K output per MiniMax's OpenCode M-Plan setup
 const mmM4 = mmGroup.models.find((m) => m.id === 'MiniMax-M4');
 check('MiniMax group lists exactly M4 then M3.1-Flash', mmGroup.models.map((m) => m.id).join(',') === 'MiniMax-M4,MiniMax-M3.1-Flash', mmGroup.models.map((m) => m.id).join(','));
-check('MiniMax-M4 is 1M context with 128K output', mmM4?.maxInputTokens + mmM4?.maxOutputTokens === 1000000 && mmM4?.maxOutputTokens === 131072, `out=${mmM4?.maxOutputTokens}`);
+check('MiniMax-M4 uses the 512K client window (384K in / 128K out)', mmM4?.maxInputTokens === 393216 && mmM4?.maxOutputTokens === 131072, `in=${mmM4?.maxInputTokens} out=${mmM4?.maxOutputTokens}`);
 check('MiniMax-M4 has vision, tools and thinking enabled', mmM4?.vision === true && mmM4?.toolCalling === true && mmM4?.thinking === true);
 check('MiniMax-M4 reasoning effort is [low, medium, high, max]', JSON.stringify(mmM4?.supportsReasoningEffort) === JSON.stringify(['low', 'medium', 'high', 'max']), JSON.stringify(mmM4?.supportsReasoningEffort));
 

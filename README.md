@@ -22,8 +22,8 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Z.ai GLM** | Coding Plan (Sub) | Anthropic | `https://api.z.ai/api/anthropic/v1/messages` | `glm-4.7` | 202,752 (~200K) | 65,535 (64K) | Forced Thinking | No |
 | **Z.ai GLM** | Coding Plan (Sub) | OpenAI | `https://api.z.ai/api/coding/paas/v4/chat/completions` | `glm-5v-turbo` | 202,752 (~200K) | 131,072 (128K) | Dynamic Thinking | Yes |
 | **DeepSeek** | Top-up / Payg | Anthropic | `https://api.deepseek.com/anthropic/v1/messages` | `deepseek-v4-pro`, `deepseek-flash` | 1,000,000 (1M) | 393,216 (384K) | `low`, `medium`, `high` | Yes (`deepseek-flash`) |
-| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M4` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high`, `max` | Yes |
-| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M3.1-Flash` | 1,000,000 (1M) | 524,288 (512K) | `low`, `medium`, `high`, `max` | Yes |
+| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M4` | 524,288 (512K)\* | 131,072 (128K) | `low`, `medium`, `high`, `max` | Yes |
+| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M3.1-Flash` | 524,288 (512K)\* | 131,072 (128K) | `low`, `medium`, `high`, `max` | Yes |
 | **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3.1-pro` | 1,048,576 (1M) | 131,072 (128K) | `low`, `high`, `max` | Yes |
 | **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3-256k` | 262,144 (256K) | 65,536 (64K) | `low`, `high`, `max` | Yes |
 | **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `kimi-for-coding` | 262,144 (256K) | 65,536 (64K) | Forced Thinking | Yes |
@@ -34,6 +34,8 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | ~~**Google Gemini**~~ | ~~*Top-up / Payg*~~ | ~~*OpenAI*~~ | ~~`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`~~ | ~~`gemini-3.7-flash`, `gemini-2.5-flash`~~ | ~~1M~~ | ~~64K~~ | *Disabled for now — requires Google AI Studio billing quota* | ~~Yes~~ |
 | **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto` | 128K–200K | 16K | `low`, `medium`, `high` (auto) | Yes |
 | **NVIDIA NIM** | API Plan / Payg | OpenAI | `https://integrate.api.nvidia.com/v1/chat/completions` | `meta/muse-glimmer-30b`, `z-ai/glm-5.2`, `thinkingmachines/inkling`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3-super-120b-a12b` | 128K–1M | 16K–128K | `low`, `medium`, `high` (M3) | Yes (Muse, Inkling, M3) |
+
+\* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
 
 ## Vision Agent Backends (Automatic Image Delegation)
 
@@ -170,6 +172,10 @@ Version 0.1.1 uses the new extension ID `thejjw.copilot-provider-bridge`. Before
 former `thejjw.copilot-bridge` extension, run its **Reset All Configuration & Clear Secrets** command
 to remove generated model/MCP configuration and stored keys. Install v0.1.1, then re-enter any API
 keys because VS Code SecretStorage data is scoped to the extension ID.
+
+### Upgrading from 0.4.3
+
+0.4.4 sets both MiniMax models to MiniMax's recommended 512K client context window: 393,216 input and 131,072 output tokens. `MiniMax-M3.1-Flash` output drops from 524,288. An existing MiniMax group in `chatLanguageModels.json` keeps its old limits until you run **Quick Setup** or **Add Model** for MiniMax and confirm the default selection. If you have a custom `copilot-provider-bridge.jsonc`, port the change with **Migrate Provider Catalog to Latest Defaults**.
 
 ### Upgrading from 0.4.2
 

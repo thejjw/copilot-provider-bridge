@@ -164,7 +164,7 @@ export const PROVIDERS: Provider[] = [
   {
     id: 'minimax',
     name: 'MiniMax',
-    description: 'MiniMax M4 / M3.1 Flash (1M Context + Vision) via MiniMax Anthropic endpoint.',
+    description: 'MiniMax M4 / M3.1 Flash (512K Context + Vision) via MiniMax Anthropic endpoint.',
     endpointUrl: 'https://api.minimax.io/anthropic/v1/messages',
     apiType: 'messages',
     secretInput: 'copilot-provider-bridge.minimax.apiKey',
@@ -176,27 +176,31 @@ export const PROVIDERS: Provider[] = [
         // Bare id on purpose: MiniMax's Anthropic endpoint silently answers with MiniMax-M3
         // for any id it does not recognize (including suffixed variants), so a wrong id
         // fails as a stale model rather than an error.
+        // Both MiniMax models deliberately use a 512K client context window although the
+        // models support 1M: MiniMax recommends 512K for cost (about 20% lower charges, no
+        // measurable quality loss; platform.minimax.io/docs/m-plan/codex#context-window-512k).
         // Output is capped at 128K to match MiniMax's own OpenCode M-Plan setup
         // (platform.minimax.io/docs/m-plan/opencode); the API reference lists no M4 limit.
         id: 'MiniMax-M4',
-        name: 'MiniMax M4 (1M Vision)',
+        name: 'MiniMax M4 (512K Vision)',
         toolCalling: true,
         vision: true,
-        contextWindow: 1_000_000,
+        contextWindow: 524_288,
         maxOutputTokens: 131_072,
-        maxInputTokens: 868_928,
+        maxInputTokens: 393_216,
         thinking: true,
         supportsReasoningEffort: ['low', 'medium', 'high', 'max'],
         reasoningEffortFormat: 'messages',
       },
       {
         id: 'MiniMax-M3.1-Flash',
-        name: 'MiniMax M3.1 Flash (1M Vision)',
+        name: 'MiniMax M3.1 Flash (512K Vision)',
         toolCalling: true,
         vision: true,
-        contextWindow: 1_000_000,
-        maxOutputTokens: 524_288,
-        maxInputTokens: 475_712,
+        // Same 512K client window as M4; output shrinks from 512K so the prompt keeps 384K.
+        contextWindow: 524_288,
+        maxOutputTokens: 131_072,
+        maxInputTokens: 393_216,
         thinking: true,
         supportsReasoningEffort: ['low', 'medium', 'high', 'max'],
         reasoningEffortFormat: 'messages',
