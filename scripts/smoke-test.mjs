@@ -35,6 +35,7 @@
 import * as fsPromises from 'node:fs/promises';
 import * as nodePath from 'node:path';
 import * as nodeOs from 'node:os';
+import * as nodeUtil from 'node:util';
 const { readFile, stat, writeFile, mkdir, rm } = fsPromises;
 const { dirname, join } = nodePath;
 import { fileURLToPath } from 'node:url';
@@ -129,6 +130,7 @@ const moduleScope = {
     if (id === 'node:fs/promises' || id === 'fs/promises') return fsPromises;
     if (id === 'node:os' || id === 'os') return nodeOs;
     if (id === 'node:path' || id === 'path') return nodePath;
+    if (id === 'node:util') return nodeUtil;
     throw new Error(`Unexpected import in test: ${id}`);
   },
 };

@@ -37,6 +37,14 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 
 \* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
 
+### New model not showing in Copilot?
+
+The provider catalog lists models **available to add**. The Copilot picker shows the models already saved in `chatLanguageModels.json`. Updating the extension or editing the catalog does not silently rewrite that file.
+
+On startup and after a catalog reload, the bridge checks existing provider groups against the effective catalog. If they differ, VS Code shows a notification with **Refresh All**. Click it to replace the model lists for all outdated bridge groups in one write. This adds current models, removes old entries, and updates model metadata without re-entering API keys or changing unrelated groups. It also replaces any hand-picked model subset in those groups. Dismiss the notification to keep your selections, or use **Copilot Provider Bridge: Add Model** to choose models for just one provider.
+
+If a new model is missing from the effective catalog itself, check your `copilot-provider-bridge.jsonc` override. Use **Migrate Provider Catalog to Latest Defaults** to compare and port the catalog changes first; **Refresh All** uses the effective catalog, not the bundled defaults alone.
+
 ## Vision Agent Backends (Automatic Image Delegation)
 
 When using a text-only model (like `GLM-4.7` or `DeepSeek V4 Pro`), the built-in **Vision Agent Tool** (`provider_bridge_analyze_visual`) delegates image analysis to any of the following multimodal backends:

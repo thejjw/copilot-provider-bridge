@@ -19,6 +19,7 @@ import {
   runCatalogUpgradeNotice,
 } from './commands/catalog';
 import { checkModelsDevCommand } from './commands/syncModelsDev';
+import { registerModelRefreshNotice } from './commands/refreshModels';
 import { selectVisionModelCommand } from './commands/selectVisionModel';
 import { runDiagnosticsCommand } from './commands/diagnostics';
 import { UsageStatusBarManager } from './usage/statusBar';
@@ -66,6 +67,7 @@ export function activate(context: vscode.ExtensionContext): void {
   // Initialize Logger
   Logger.initialize(context);
   Logger.debug('Activating Copilot Provider Bridge extension...');
+  context.subscriptions.push(registerModelRefreshNotice());
 
   // Load the user-editable catalog (falls back to bundled defaults), start
   // watching it, and warn once when it predates this extension version.
