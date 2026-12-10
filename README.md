@@ -171,7 +171,7 @@ git clone https://github.com/thejjw/copilot-provider-bridge
 cd copilot-provider-bridge
 npm install
 npm run package
-code --install-extension copilot-provider-bridge-0.4.4.vsix
+code --install-extension copilot-provider-bridge-0.4.5.vsix
 ```
 
 ### Upgrading from v0.1.0
