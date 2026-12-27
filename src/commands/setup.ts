@@ -64,7 +64,7 @@ export async function validateProviderKey(
     if (provider.id === 'openrouter' && (parsedMsg.includes('Key limit exceeded') || res.status === 403)) {
       parsedMsg = `OpenRouter key limit is $0.00 or exceeded. Manage credit limits at https://openrouter.ai/settings/keys (or click 'Skip Provider').`;
     } else if (provider.id === 'gemini' && (res.status === 429 || parsedMsg.includes('RESOURCE_EXHAUSTED'))) {
-      parsedMsg = `Google AI Studio quota / rate limit reached (HTTP 429). Check your Google AI Studio plan/billing or click 'Skip Provider'.`;
+      parsedMsg = 'Gemini quota or rate limit reached. Check your project limits at https://aistudio.google.com/rate-limit. Free-tier options may include gemini-4-hydrogen, gemini-helium and gemini-3.5-flash-lite.';
     }
 
     return { ok: false, message: parsedMsg };

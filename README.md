@@ -31,7 +31,6 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-max` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-flash` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 1,000,000 | 65,536 | Yes | Yes |
-| ~~**Google Gemini**~~ | ~~*Top-up / Payg*~~ | ~~*OpenAI*~~ | ~~`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`~~ | ~~`gemini-3.7-flash`, `gemini-2.5-flash`~~ | ~~1M~~ | ~~64K~~ | *Disabled for now — requires Google AI Studio billing quota* | ~~Yes~~ |
 | **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto`, `openrouter/auto-code` | 200K–2M | 16K–64K | `low`, `medium`, `high` (auto) | Yes |
 | ~~**NVIDIA NIM**~~ | ~~API Plan / Payg~~ | ~~OpenAI~~ | ~~`https://integrate.api.nvidia.com/v1/chat/completions`~~ | ~~`moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`~~ | ~~256K–1M~~ | ~~16K–128K~~ | ~~Model dependent~~ | ~~All except Laguna and Ultra~~ |
 
@@ -40,6 +39,12 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 \* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
 
 Token limits are client budgets. Access depends on the subscription tier, especially for [Kimi Highspeed and 1M context](https://www.kimi.com/code/docs/en/kimi-code/models). Check [MiniMax](https://platform.minimax.io/docs/m-plan/faq) and [Qwen Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates) for availability.
+
+### Have a Gemini API key?
+
+[Google lists free-tier input and output](https://ai.google.dev/gemini-api/docs/pricing) for `gemini-4-hydrogen` (coding and agent tasks), `gemini-helium` (general reasoning) and `gemini-3.5-flash-lite` (quick, lightweight tasks). Check your [project’s billing tier](https://aistudio.google.com/api-keys) and [model quotas](https://aistudio.google.com/rate-limit) first. Quotas are shared across keys in the same project. A zero prepaid balance does not rule out postpaid charges. Google may use free-tier prompts and responses to improve its products.
+
+Gemini is **not enabled by default**. To try it, add a provider with `id: "gemini"` to your [custom catalog](#editable-provider-catalog). Use `apiType: "chat-completions"` and `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Put the model you want to test first in `models`, then run **Add Model**. Enter your key there or use `GEMINI_API_KEY`; don’t put the key in the catalog.
 
 ### New model not showing in Copilot?
 
@@ -59,8 +64,6 @@ When using a text-only model (like `GLM-4.7` or `DeepSeek V4 Pro`), the built-in
 | **GLM-5V-Turbo** | Z.ai | OpenAI Chat | Frontier multimodal coding foundation model |
 | **GLM-5.3-Flash** | Z.ai | OpenAI Chat | Frontier native multimodal hybrid model with 1M context |
 | **DeepSeek Flash** | DeepSeek | Anthropic Messages | Native multimodal coding model with 1M context |
-| ~~**Gemini 2.5 Flash**~~ | ~~Google~~ | ~~OpenAI Chat~~ | *Disabled for now — requires Google AI Studio billing quota* |
-| ~~**Gemini 3.7 Flash**~~ | ~~Google~~ | ~~OpenAI Chat~~ | *Disabled for now — requires Google AI Studio billing quota* |
 | **MiniMax M3.1 Flash** | MiniMax | OpenAI Chat | 1M context multimodal model |
 | **Kimi K3.1 Pro** | Moonshot | Anthropic Messages | 1M context multimodal model |
 | **Qwen 4 Max** | Alibaba | Anthropic Messages | Flagship multimodal model |

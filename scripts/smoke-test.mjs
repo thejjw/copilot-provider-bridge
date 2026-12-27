@@ -607,6 +607,12 @@ try {
   globalThis.fetch = async () => ({ ok: false, status: 401, text: async () => JSON.stringify({ error: { message: 'token expired' } }) });
   const invalidRes = await validateProviderKey(providers[0], 'bad-key');
   check('validateProviderKey returns ok: false with error message on 401', invalidRes.ok === false && invalidRes.message.includes('token expired'));
+
+  globalThis.fetch = async () => ({ ok: false, status: 429, text: async () => '{}' });
+  const quota = await validateProviderKey({ ...providers[0], id: 'gemini' }, 'test-key');
+  check('Gemini quota errors point to project limits and free-tier alternatives',
+    !quota.ok && ['aistudio.google.com/rate-limit', 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash-lite']
+      .every((hint) => quota.message?.includes(hint)));
 } finally {
   globalThis.fetch = originalFetch;
 }
