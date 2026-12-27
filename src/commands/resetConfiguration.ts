@@ -5,7 +5,8 @@
 
 import * as fs from 'node:fs/promises';
 import * as vscode from 'vscode';
-import { bridgeProvider, EXTENSION_MARKER, userConfigPath } from '../config';
+import { isManagedGroup, EXTENSION_MARKER, userConfigPath } from '../config';
+import { NVIDIA_NIM } from '../providers';
 import { catalogStore } from '../catalog/store';
 import { cleanupLegacyMcpFile } from '../mcpLegacy';
 import {
@@ -30,8 +31,10 @@ export async function resetCopilotProviderBridgeState(
 
   // 1. Clear Extension Secrets
   let clearedSecretsCount = 0;
-  for (const p of catalogStore.get().providers) {
-    const secretKey = `copilot-provider-bridge.${p.id}.apiKey`;
+  const providerIds = new Set(catalogStore.get().providers.map((p) => p.id));
+  providerIds.add(NVIDIA_NIM.id); // Also clear credentials saved before NIM became opt-in.
+  for (const id of providerIds) {
+    const secretKey = `copilot-provider-bridge.${id}.apiKey`;
     await context.secrets.delete(secretKey);
     clearedSecretsCount++;
   }
@@ -56,7 +59,7 @@ export async function resetCopilotProviderBridgeState(
         const parsed = JSON.parse(clean);
         if (Array.isArray(parsed)) {
           // Legacy placeholder groups can outlive a removed catalog entry.
-          const filtered = parsed.filter((g) => !bridgeProvider(g) && !(g?.vendor === 'customendpoint' &&
+          const filtered = parsed.filter((g) => !isManagedGroup(g) && !(g?.vendor === 'customendpoint' &&
             typeof g.apiKey === 'string' && g.apiKey.startsWith('${input:' + EXTENSION_MARKER)));
           await fs.writeFile(targetConfig, JSON.stringify(filtered, null, 2) + '\n', 'utf8');
           Logger.info(`Cleaned chatLanguageModels.json at ${targetConfig}`);

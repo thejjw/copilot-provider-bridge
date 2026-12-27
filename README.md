@@ -33,11 +33,13 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 1,000,000 | 65,536 | Yes | Yes |
 | ~~**Google Gemini**~~ | ~~*Top-up / Payg*~~ | ~~*OpenAI*~~ | ~~`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`~~ | ~~`gemini-3.7-flash`, `gemini-2.5-flash`~~ | ~~1M~~ | ~~64K~~ | *Disabled for now — requires Google AI Studio billing quota* | ~~Yes~~ |
 | **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto`, `openrouter/auto-code` | 200K–2M | 16K–64K | `low`, `medium`, `high` (auto) | Yes |
-| **NVIDIA NIM** | API Plan / Payg | OpenAI | `https://integrate.api.nvidia.com/v1/chat/completions` | `moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | 256K–1M | 16K–128K | Model dependent | All except Laguna and Ultra |
+| ~~**NVIDIA NIM**~~ | ~~API Plan / Payg~~ | ~~OpenAI~~ | ~~`https://integrate.api.nvidia.com/v1/chat/completions`~~ | ~~`moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`~~ | ~~256K–1M~~ | ~~16K–128K~~ | ~~Model dependent~~ | ~~All except Laguna and Ultra~~ |
+
+**NVIDIA NIM is disabled by default.** The default model timed out, and another took longer than Quick Setup’s six-second limit. Existing groups and custom catalogs are unchanged. Use **Remove Model** to remove a saved group. To opt in, select `nvidia` in **Check for Updated Models (models.dev)**, import the models you want, then run **Add Model**. See the [live NVIDIA catalog](https://integrate.api.nvidia.com/v1/models).
 
 \* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
 
-Token limits are client budgets. Access depends on the subscription tier, especially for [Kimi Highspeed and 1M context](https://www.kimi.com/code/docs/en/kimi-code/models). Check [MiniMax](https://platform.minimax.io/docs/m-plan/faq), [Qwen Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates) and the [live NVIDIA catalog](https://integrate.api.nvidia.com/v1/models) for availability.
+Token limits are client budgets. Access depends on the subscription tier, especially for [Kimi Highspeed and 1M context](https://www.kimi.com/code/docs/en/kimi-code/models). Check [MiniMax](https://platform.minimax.io/docs/m-plan/faq) and [Qwen Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates) for availability.
 
 ### New model not showing in Copilot?
 
@@ -62,8 +64,8 @@ When using a text-only model (like `GLM-4.7` or `DeepSeek V4 Pro`), the built-in
 | **MiniMax M3.1 Flash** | MiniMax | OpenAI Chat | 1M context multimodal model |
 | **Kimi K3.1 Pro** | Moonshot | Anthropic Messages | 1M context multimodal model |
 | **Qwen 4 Max** | Alibaba | Anthropic Messages | Flagship multimodal model |
-| **Kimi K3.1 Pro** | NVIDIA / Moonshot | OpenAI Chat | 1M vision model on NVIDIA NIM |
-| **Inkling 2 Small** | NVIDIA / TM | OpenAI Chat | Vision and reasoning model on NVIDIA NIM |
+| ~~**Kimi K3.1 Pro**~~ | ~~NVIDIA / Moonshot~~ | ~~OpenAI Chat~~ | ~~1M vision model on NVIDIA NIM~~ |
+| ~~**Inkling 2 Small**~~ | ~~NVIDIA / TM~~ | ~~OpenAI Chat~~ | ~~Vision and reasoning model on NVIDIA NIM~~ |
 
 Switch your preferred vision model at any time with **`Copilot Provider Bridge: Select Vision Agent Model`**.
 
@@ -112,7 +114,7 @@ The entire model catalog — providers, endpoints, token limits, vision backends
 - **Live reload**: the file is watched — save to apply changes without restarting VS Code. Invalid files are rejected with a warning (line/column reported) while the last-good catalog keeps serving.
 - **IntelliSense**: a JSON Schema ships with the extension (`contributes.jsonValidation`), giving completions, hovers, and validation directly in the editor.
 - **Derived fields**: `maxInputTokens = contextWindow - maxOutputTokens` and `secretInput = copilot-provider-bridge.<id>.apiKey` are computed when omitted. API keys are never stored in this file — they live in SecretStorage / `chatLanguageModels.json` exactly as before.
-- **Usage tracking contract**: quota polling exists only for built-in ids with usage fetchers (`zai`, `deepseek`, `minimax`, `kimi`, `openrouter`) plus the NVIDIA stub. Custom providers serve models fine but show no quota badge; renaming a built-in `id` disables its usage tracking (renaming `name`/`description` is always safe).
+- **Usage tracking contract**: quota polling exists only for built-in ids with usage fetchers (`zai`, `deepseek`, `minimax`, `kimi`, `openrouter`). Custom providers serve models fine but show no quota badge; renaming a built-in `id` disables its usage tracking (renaming `name`/`description` is always safe).
 - **Updates**: after updating the extension with an existing catalog file, a one-time notice points you to **Migrate Provider Catalog to Latest Defaults** — it backs up your file (newest 3 kept), regenerates a fresh template from the newest verified defaults, and opens both side-by-side for manual porting. No silent auto-merge ever touches your edits. **Reset Provider Catalog to Defaults** deletes the file for a clean restart.
 
 ## Commands
@@ -173,7 +175,7 @@ git clone https://github.com/thejjw/copilot-provider-bridge
 cd copilot-provider-bridge
 npm install
 npm run package
-code --install-extension copilot-provider-bridge-0.4.6.vsix
+code --install-extension copilot-provider-bridge-0.4.7.vsix
 ```
 
 ### Upgrading from 0.4.5

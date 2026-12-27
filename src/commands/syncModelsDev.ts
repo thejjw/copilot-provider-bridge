@@ -17,7 +17,7 @@ import {
   serializeCatalogTemplate,
 } from '../catalog/catalogFile';
 import { Logger } from '../utils/logger';
-import type { Provider, ProviderModel } from '../providers';
+import { NVIDIA_NIM, type Provider } from '../providers';
 
 interface ProviderQuickPickItem extends vscode.QuickPickItem {
   providerId: string;
@@ -196,6 +196,11 @@ async function applyImportToCatalogFile(
   const providersCopy: Provider[] = JSON.parse(JSON.stringify(currentProviders));
   let targetProvider = providersCopy.find((p) => p.id === providerId);
 
+  // Only explicit import creates a NIM provider, with just the chosen models.
+  if (!targetProvider && providerId === NVIDIA_NIM.id) {
+    targetProvider = { ...NVIDIA_NIM, models: [] };
+    providersCopy.push(targetProvider);
+  }
   if (!targetProvider) {
     vscode.window.showErrorMessage(`Provider "${providerId}" not found in current catalog.`);
     return;

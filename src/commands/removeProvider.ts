@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { bridgeProvider, hasAnyBridgeGroup, readConfig, writeConfig } from '../config';
+import { isManagedGroup, hasAnyBridgeGroup, readConfig, writeConfig } from '../config';
 
 /**
  * Remove a previously-added bridge group from chatLanguageModels.json.
@@ -16,7 +16,7 @@ export async function removeModelCommand(): Promise<void> {
 
   const picks = cfg
     .map((g, i) => ({ group: g, index: i }))
-    .filter(({ group }) => bridgeProvider(group))
+    .filter(({ group }) => isManagedGroup(group))
     .map(({ group, index }) => ({
       label: group.name,
       description: `${group.models.length} model${group.models.length === 1 ? '' : 's'}`,

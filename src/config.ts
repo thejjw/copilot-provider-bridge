@@ -3,7 +3,7 @@
 
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { EXTENSION_MARKER, type Provider, type ProviderId, type ProviderModel } from './providers';
+import { EXTENSION_MARKER, NVIDIA_NIM, type Provider, type ProviderId, type ProviderModel } from './providers';
 import { Logger } from './utils/logger';
 import { catalogStore } from './catalog/store';
 
@@ -127,7 +127,16 @@ export function findGroupIndex(cfg: ConfigFile, providerId: ProviderId): number 
   return cfg.findIndex((group) => bridgeProvider(group)?.id === providerId);
 }
 
+/** Keep previously installed NIM groups removable without refreshing or probing them. */
+export function isManagedGroup(group: ConfigGroup): boolean {
+  if (bridgeProvider(group)) return true;
+  return group?.vendor === 'customendpoint' && Array.isArray(group.models) && typeof group.apiKey === 'string' &&
+    (group.apiKey === '${input:' + NVIDIA_NIM.secretInput + '}' ||
+      (!group.apiKey.startsWith('${') && group.name === NVIDIA_NIM.name && group.models.length > 0 &&
+        group.models.every((m) => m.url === NVIDIA_NIM.endpointUrl)));
+}
+
 /** Returns true if any group in the file was written by this extension. */
 export function hasAnyBridgeGroup(cfg: ConfigFile): boolean {
-  return cfg.some(bridgeProvider);
+  return cfg.some(isManagedGroup);
 }

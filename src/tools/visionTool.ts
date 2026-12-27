@@ -66,7 +66,7 @@ export class CopilotProviderBridgeVisionTool implements vscode.LanguageModelTool
     if (!resolved) {
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          'Error: No API key found for any vision backend (Z.ai, Gemini, MiniMax, Kimi, Qwen, or NVIDIA). ' +
+          'Error: No API key found for any configured vision backend. ' +
             'Please run command "Copilot Provider Bridge: Configure Usage API Key" or "Copilot Provider Bridge: Select Vision Agent Model" to set an API key.'
         ),
       ]);

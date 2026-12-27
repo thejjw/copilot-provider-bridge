@@ -103,22 +103,4 @@ export const VISION_BACKENDS: VisionBackendOption[] = [
     endpointUrl: 'https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages',
     apiType: 'anthropic',
   },
-  {
-    id: 'meta/muse-glimmer-30b',
-    name: 'Kimi K3.1 Pro (NVIDIA NIM Vision)',
-    providerId: 'nvidia',
-    description: 'Moonshot Kimi K3.1 Pro on NVIDIA NIM.',
-    model: 'moonshotai/kimi-k3.1-pro',
-    endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
-    apiType: 'openai',
-  },
-  {
-    id: 'thinkingmachines/inkling',
-    name: 'Inkling 2 Small (NVIDIA NIM Vision & Reasoning)',
-    providerId: 'nvidia',
-    description: 'Thinking Machines Inkling 2 Small on NVIDIA NIM.',
-    model: 'thinkingmachines/inkling-2-small',
-    endpointUrl: 'https://integrate.api.nvidia.com/v1/chat/completions',
-    apiType: 'openai',
-  },
 ];

@@ -155,11 +155,10 @@ const UsageStatusBarManager = moduleScope.exports.UsageStatusBarManager;
 const VISION_BACKENDS = bundledCatalog.visionBackends;
 const CopilotProviderBridgeVisionTool = moduleScope.exports.CopilotProviderBridgeVisionTool;
 const Logger = moduleScope.exports.Logger;
-check('PROVIDERS array exported and has 7 active providers', Array.isArray(providers) && providers.length === 7, `length=${providers?.length}`);
 
 const providerIds = providers.map((p) => p.id);
-check('all 7 expected active provider IDs present',
-  ['zai', 'deepseek', 'minimax', 'kimi', 'qwen', 'openrouter', 'nvidia'].every((id) => providerIds.includes(id)),
+check('expected active provider IDs present',
+  ['zai', 'deepseek', 'minimax', 'kimi', 'qwen', 'openrouter'].every((id) => providerIds.includes(id)),
   `got: ${providerIds.join(', ')}`
 );
 
@@ -334,14 +333,8 @@ const orFree = orGroup.models.find((m) => m.id === 'openrouter/free');
 check('openrouter/free has toolCalling and vision enabled', orFree?.toolCalling === true && orFree?.vision === true);
 check('openrouter/free contextWindow sum is 200,000', orFree?.maxInputTokens + orFree?.maxOutputTokens === 200000);
 
-// NVIDIA NIM checks
-const nvGroup = providerToConfig(providers.find((p) => p.id === 'nvidia'), providers.find((p) => p.id === 'nvidia').models);
-for (const id of ['moonshotai/kimi-k3.1-pro', 'z-ai/glm-5.3-flash', 'thinkingmachines/inkling-2-small',
-  'minimaxai/minimax-m3.1-flash', 'nvidia/nemotron-3.5-super-vl-120b-a12b']) {
-  check(`${id} supports NIM vision and tools`, nvGroup.models.some((m) => m.id === id && m.vision && m.toolCalling));
-}
-check('poolside/laguna-xs-2.1 is present', nvGroup.models.some((m) => m.id === 'poolside/laguna-xs-2.1'));
-check('nvidia/nemotron-3-ultra-550b-a55b is present with 1M context', nvGroup.models.some((m) => m.id === 'nvidia/nemotron-3-ultra-550b-a55b' && m.maxInputTokens + m.maxOutputTokens === 1000000));
+check('NVIDIA NIM is excluded from default chat and vision selection',
+  !providerIds.includes('nvidia') && !VISION_BACKENDS.some((b) => b.providerId === 'nvidia'));
 check('MCP_PRESETS exported and has 5 presets', Array.isArray(mcpPresets) && mcpPresets.length === 5, `length=${mcpPresets?.length}`);
 
 const mcpPresetIds = mcpPresets.map((p) => p.id);
@@ -536,11 +529,9 @@ await sbManager.setPinnedProvider('gemini');
 check('no-metric model status bar text is strictly "Copilot-Provider-Bridge"', mockStatusBarItem.text === 'Copilot-Provider-Bridge', `got "${mockStatusBarItem.text}"`);
 
 console.log('\n-- 6. Vision Agent Tool & Backends --');
-for (const backend of VISION_BACKENDS.filter((b) => ['qwen', 'nvidia'].includes(b.providerId))) {
-  const group = backend.providerId === 'qwen' ? qwenGroup : nvGroup;
-  check(`${backend.id} routes to a current vision endpoint`, group.models.some((m) =>
-    m.id === backend.model && m.vision && m.url === backend.endpointUrl));
-}
+const qwenVision = VISION_BACKENDS.find((b) => b.providerId === 'qwen');
+check('Qwen routes to a current vision endpoint', qwenGroup.models.some((m) =>
+  m.id === qwenVision?.model && m.vision && m.url === qwenVision.endpointUrl));
 check('GLM-5.3-Flash backend present (openai apiType)', VISION_BACKENDS.some((b) => b.id === 'glm-5.3-flash' && b.apiType === 'openai'));
 check('DeepSeek Flash backend present (anthropic apiType)', VISION_BACKENDS.some((b) => b.id === 'deepseek-flash' && b.apiType === 'anthropic'));
 check('Kimi vision backend targets k3.1-pro', VISION_BACKENDS.some((b) => b.providerId === 'kimi' && b.model === 'k3.1-pro'));
@@ -627,6 +618,7 @@ check('resetConfigurationCommand is exported', typeof resetConfigurationCommand 
 check('resetCopilotProviderBridgeState is exported', typeof resetCopilotProviderBridgeState === 'function');
 
 const mockSecretStore = new Map();
+mockSecretStore.set('copilot-provider-bridge.nvidia.apiKey', 'previous-install');
 mockSecretStore.set('copilot-provider-bridge.zai.apiKey', 'secret-key-1');
 mockSecretStore.set('copilot-provider-bridge.deepseek.apiKey', 'secret-key-2');
 mockGlobalState.set('copilotProviderBridge.hasRunSetup', true);
@@ -658,6 +650,8 @@ await writeFile(tmpConfig, JSON.stringify([
   { name: 'Z.ai GLM Coding Plan', vendor: 'customendpoint', apiKey: '${input:copilot-provider-bridge.zai.apiKey}' },
   { name: 'Custom Ollama Local', vendor: 'customendpoint', apiKey: 'ollama-key' },
   foreignGroup,
+  { name: 'NVIDIA NIM', vendor: 'customendpoint', apiKey: 'previous-install',
+    models: [{ id: 'z-ai/glm-5.3-flash', url: 'https://integrate.api.nvidia.com/v1/chat/completions' }] },
   testCfg[0]
 ], null, 2));
 

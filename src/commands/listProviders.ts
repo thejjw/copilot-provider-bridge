@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { bridgeProvider, hasAnyBridgeGroup, readConfig } from '../config';
+import { isManagedGroup, hasAnyBridgeGroup, readConfig } from '../config';
 
 /** Show every model this extension has installed in a QuickPick with a details view. */
 export async function listModelsCommand(): Promise<void> {
@@ -13,7 +13,7 @@ export async function listModelsCommand(): Promise<void> {
   }
 
   const items = cfg
-    .filter(bridgeProvider)
+    .filter(isManagedGroup)
     .flatMap((g) =>
       g.models.map((m) => ({
         label: m.name,

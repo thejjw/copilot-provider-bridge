@@ -75,7 +75,7 @@ export async function validateProviderKey(
 
 /**
  * First-Time Setup / Quickstart Wizard:
- *   1. Pick which coding plan providers to enable (Z.ai, DeepSeek, MiniMax, Kimi, Qwen, Gemini, OpenRouter, NVIDIA).
+ *   1. Pick providers from the active catalog.
  *   2. Prompt for API keys immediately for each selected provider with live validation.
  *   3. Configure models in chatLanguageModels.json ONLY for validated/confirmed providers.
  *   4. Pick companion MCP tools grouped by the validated providers.
