@@ -252,16 +252,16 @@ check('GLM-5V-Turbo supportsReasoningEffort is undefined', glm5v?.supportsReason
 const dsGroup = providerToConfig(providers.find((p) => p.id === 'deepseek'), providers.find((p) => p.id === 'deepseek').models);
 const dsV4Pro = dsGroup.models.find((m) => m.id === 'deepseek-v4-pro');
 check('DeepSeek V4 Pro maxOutputTokens is 384K (393,216)', dsV4Pro?.maxOutputTokens === 393216, `got ${dsV4Pro?.maxOutputTokens}`);
-check('DeepSeek V4 Pro maxInputTokens is 606,784', dsV4Pro?.maxInputTokens === 606784, `got ${dsV4Pro?.maxInputTokens}`);
-check('DeepSeek V4 Pro sum is 1,000,000', dsV4Pro?.maxInputTokens + dsV4Pro?.maxOutputTokens === 1000000);
+check('DeepSeek V4 Pro maxInputTokens is 655,360', dsV4Pro?.maxInputTokens === 655360, `got ${dsV4Pro?.maxInputTokens}`);
+check('DeepSeek V4 Pro sum is 1,048,576', dsV4Pro?.maxInputTokens + dsV4Pro?.maxOutputTokens === 1048576);
 
 // DeepSeek Flash check (replaced deepseek-v4-flash-vision-exp)
 const dsFlash = dsGroup.models.find((m) => m.id === 'deepseek-flash');
 check('DeepSeek Flash is present', dsFlash !== undefined);
 check('DeepSeek Flash has vision enabled', dsFlash?.vision === true);
 check('DeepSeek Flash maxOutputTokens is 384K (393,216)', dsFlash?.maxOutputTokens === 393216, `got ${dsFlash?.maxOutputTokens}`);
-check('DeepSeek Flash maxInputTokens is 606,784', dsFlash?.maxInputTokens === 606784, `got ${dsFlash?.maxInputTokens}`);
-check('DeepSeek Flash sum is 1,000,000', dsFlash?.maxInputTokens + dsFlash?.maxOutputTokens === 1000000);
+check('DeepSeek Flash maxInputTokens is 655,360', dsFlash?.maxInputTokens === 655360, `got ${dsFlash?.maxInputTokens}`);
+check('DeepSeek Flash sum is 1,048,576', dsFlash?.maxInputTokens + dsFlash?.maxOutputTokens === 1048576);
 
 // Removed models check
 check('deepseek-reasoner is removed', !dsGroup.models.some((m) => m.id === 'deepseek-reasoner'));
@@ -322,14 +322,14 @@ check('qwen3.8-flash has vision and thinking enabled', qwenFlash?.vision === tru
 check('qwen3.8-flash contextWindow sum is 1,000,000', qwenFlash?.maxInputTokens + qwenFlash?.maxOutputTokens === 1000000);
 // Google Gemini check (disabled for now)
 check('Google Gemini is disabled in active PROVIDERS list', !providers.some((p) => p.id === 'gemini'));
-// OpenRouter checks (generic auto and free router models only)
+// OpenRouter checks
 const orGroup = providerToConfig(providers.find((p) => p.id === 'openrouter'), providers.find((p) => p.id === 'openrouter').models);
-check('OpenRouter has exactly 2 models', orGroup.models.length === 2, `got ${orGroup.models.length}`);
+check('Auto Code uses the router token budget', orGroup.models.some((m) => m.id === 'openrouter/auto-code' && m.maxInputTokens + m.maxOutputTokens === 2000000));
 check('openrouter/auto is present', orGroup.models.some((m) => m.id === 'openrouter/auto'));
 check('openrouter/free is present', orGroup.models.some((m) => m.id === 'openrouter/free'));
 const orFree = orGroup.models.find((m) => m.id === 'openrouter/free');
 check('openrouter/free has toolCalling and vision enabled', orFree?.toolCalling === true && orFree?.vision === true);
-check('openrouter/free contextWindow sum is 128,000', orFree?.maxInputTokens + orFree?.maxOutputTokens === 128000);
+check('openrouter/free contextWindow sum is 200,000', orFree?.maxInputTokens + orFree?.maxOutputTokens === 200000);
 
 // NVIDIA NIM checks
 const nvGroup = providerToConfig(providers.find((p) => p.id === 'nvidia'), providers.find((p) => p.id === 'nvidia').models);

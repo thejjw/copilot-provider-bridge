@@ -21,7 +21,7 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Z.ai GLM** | Coding Plan (Sub) | Anthropic | `https://api.z.ai/api/anthropic/v1/messages` | `glm-5.3-flash` | 1,000,000 (1M) | 131,072 (128K) | `low`, `high`, `max` | Yes |
 | **Z.ai GLM** | Coding Plan (Sub) | Anthropic | `https://api.z.ai/api/anthropic/v1/messages` | `glm-4.7` | 202,752 (~200K) | 65,535 (64K) | Forced Thinking | No |
 | **Z.ai GLM** | Coding Plan (Sub) | OpenAI | `https://api.z.ai/api/coding/paas/v4/chat/completions` | `glm-5v-turbo` | 202,752 (~200K) | 131,072 (128K) | Dynamic Thinking | Yes |
-| **DeepSeek** | Top-up / Payg | Anthropic | `https://api.deepseek.com/anthropic/v1/messages` | `deepseek-v4-pro`, `deepseek-flash` | 1,000,000 (1M) | 393,216 (384K) | `low`, `medium`, `high` | Yes (`deepseek-flash`) |
+| **DeepSeek** | Top-up / Payg | Anthropic | `https://api.deepseek.com/anthropic/v1/messages` | `deepseek-v4-pro`, `deepseek-flash` | 1,048,576 (1M) | 393,216 (384K) | `low`, `high`, `max` | Yes (`deepseek-flash`) |
 | **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M4`, `MiniMax-M3.1-Flash` | 524,288 (512K)\* | 131,072 (128K) | low, medium, high, xhigh, max | Yes |
 | **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `DeepSeek-Flash` | 1,000,000 | 393,216 | low, medium, high, xhigh, max | Yes |
 | **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3.1-pro`, `k3.2-flash`, `k3.1-pro-highspeed` | 1,048,576 | 131,072 | low, high, max | Yes |
@@ -30,9 +30,9 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen4-max`, `qwen4-35b-a3b` | 1,000,000 | 262,144 | low, high, xhigh | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-max` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-flash` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
-| **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 128,000 (128K) | 16,384 (16K) | No | No |
+| **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 1,000,000 | 65,536 | Yes | Yes |
 | ~~**Google Gemini**~~ | ~~*Top-up / Payg*~~ | ~~*OpenAI*~~ | ~~`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`~~ | ~~`gemini-3.7-flash`, `gemini-2.5-flash`~~ | ~~1M~~ | ~~64K~~ | *Disabled for now — requires Google AI Studio billing quota* | ~~Yes~~ |
-| **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto` | 128K–200K | 16K | `low`, `medium`, `high` (auto) | Yes |
+| **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto`, `openrouter/auto-code` | 200K–2M | 16K–64K | `low`, `medium`, `high` (auto) | Yes |
 | **NVIDIA NIM** | API Plan / Payg | OpenAI | `https://integrate.api.nvidia.com/v1/chat/completions` | `moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | 256K–1M | 16K–128K | Model dependent | All except Laguna and Ultra |
 
 \* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
@@ -97,10 +97,10 @@ Copilot Provider Bridge configures models for VS Code's native BYOK engine (`cha
   - Models such as `glm-5.4`, `deepseek-flash`, `MiniMax-M4`, `k3.2-flash` and `qwen4-max` accept image inputs directly.
   - You can drag-and-drop screenshots, mockups, and images directly into the chat prompt. The image payload is forwarded directly to the provider's multimodal endpoint.
 - **Text-Only Coding Models (`vision: false`) + Vision Agent Tool**:
-  - Frontier coding models like `glm-4.7`, `deepseek-v4-pro`, and `qwen3.6-flash` are text-specialized.
+  - Frontier coding models like `glm-4.7` and `deepseek-v4-pro` are text-specialized.
   - When visual analysis is needed (e.g. analyzing a UI screenshot, chart, or layout mockup), prompt the model with the image path or URL:
     > *"Inspect the UI screenshot in `./assets/mockup.png` and generate the matching Tailwind CSS components."*
-  - The text-only model automatically invokes the built-in **Vision Agent Tool** (`provider_bridge_analyze_visual`), which queries your configured vision backend (`GLM-4.6V`, `Gemini 2.5 Flash`, etc.) and feeds structured OCR and layout analysis back into the coding session within its full context window (up to 1M on DeepSeek V4 Pro, ~200K on GLM-4.7, 128K on Qwen 3.6 Flash).
+  - The text-only model automatically invokes the built-in **Vision Agent Tool** (`provider_bridge_analyze_visual`), which queries your configured vision backend (`GLM-4.6V`, `Qwen 4 Max`, etc.) and feeds structured OCR and layout analysis back into the coding session within its full context window (up to 1M on DeepSeek V4 Pro, ~200K on GLM-4.7).
 
 ## Editable Provider Catalog
 
