@@ -42,7 +42,7 @@ Token limits are client budgets. Access depends on the subscription tier, especi
 
 ### Have a Gemini API key?
 
-[Google lists free-tier input and output](https://ai.google.dev/gemini-api/docs/pricing) for `gemini-4-hydrogen` (coding and agent tasks), `gemini-helium` (general reasoning) and `gemini-3.5-flash-lite` (quick, lightweight tasks). Check your [project’s billing tier](https://aistudio.google.com/api-keys) and [model quotas](https://aistudio.google.com/rate-limit) first. Quotas are shared across keys in the same project. A zero prepaid balance does not rule out postpaid charges. Google may use free-tier prompts and responses to improve its products.
+[Google lists free-tier input and output](https://ai.google.dev/gemini-api/docs/pricing) for `gemini-4-hydrogen` (coding and agent tasks), `gemini-helium` (general reasoning) and `gemini-3.5-flash-lite` (quick, lightweight tasks).[^gemini-limits] Check your [project’s billing tier](https://aistudio.google.com/api-keys) and [model quotas](https://aistudio.google.com/rate-limit) first. A zero prepaid balance does not rule out postpaid charges. Google may use free-tier prompts and responses to improve its products.
 
 Gemini is **not enabled by default**. To try it, add a provider with `id: "gemini"` to your [custom catalog](#editable-provider-catalog). Use `apiType: "chat-completions"` and `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Put the model you want to test first in `models`, then run **Add Model**. Enter your key there or use `GEMINI_API_KEY`; don’t put the key in the catalog.
 
@@ -275,3 +275,13 @@ If you find this project helpful, feel free to support development:
 ## License
 
 See `LICENSE`.
+
+[^gemini-limits]: **Gemini API free-tier allowances as of December 2026.** Your project’s limits may differ.
+
+    | Model | Requests/min | Input tokens/min | Requests/day |
+    |---|---:|---:|---:|
+    | `gemini-4-hydrogen` | 5 | 250,000 | 20 |
+    | `gemini-helium` | 5 | 250,000 | 20 |
+    | `gemini-3.5-flash-lite` | 15 | 250,000 | 500 |
+
+    [Google’s rate limits](https://ai.google.dev/gemini-api/docs/rate-limits) apply per project, not per API key. Daily quotas reset at midnight Pacific time. Exceeding any limit returns HTTP `429 RESOURCE_EXHAUSTED`.
