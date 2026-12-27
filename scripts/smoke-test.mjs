@@ -209,7 +209,10 @@ const existingIdx = findGroupIndex(testCfg, providers[0].id);
 check('findGroupIndex finds existing group', existingIdx === 0);
 testCfg[existingIdx] = providerToConfig(providers[0], providers[0].models, 'new-key');
 check('replacing existing group preserves count and updates models', testCfg.length === 1 && testCfg[0].models.length === providers[0].models.length);
-check('updated group contains new key in headers', testCfg[0].models[0].requestHeaders?.Authorization === 'Bearer new-key');
+check('key rotation keeps a single group credential and templated model headers',
+  testCfg[0].apiKey === 'new-key' && testCfg[0].models.every((m) => m.requestHeaders?.Authorization === 'Bearer ${apiKey}'));
+const foreignGroup = { vendor: 'ollama', name: testCfg[0].name };
+check('keyless groups with matching names do not shadow the bridge', findGroupIndex([foreignGroup, ...testCfg], providers[0].id) === 1);
 console.log('\n-- 3. Specific Provider & Model Checks --');
 
 // Z.ai GLM-5.4 reasoning effort check (must be ['low', 'high', 'max'], no medium)
@@ -653,7 +656,9 @@ const tmpMcp = join(tmpDir, 'mcp.json');
 // Seed temp files with bridge and non-bridge entries
 await writeFile(tmpConfig, JSON.stringify([
   { name: 'Z.ai GLM Coding Plan', vendor: 'customendpoint', apiKey: '${input:copilot-provider-bridge.zai.apiKey}' },
-  { name: 'Custom Ollama Local', vendor: 'customendpoint', apiKey: 'ollama-key' }
+  { name: 'Custom Ollama Local', vendor: 'customendpoint', apiKey: 'ollama-key' },
+  foreignGroup,
+  testCfg[0]
 ], null, 2));
 
 await writeFile(tmpMcp, JSON.stringify({
@@ -674,7 +679,8 @@ check('resetCopilotProviderBridgeState clears pinnedProvider in globalState', mo
 
 // Verify temp files: bridge entries removed, non-bridge retained
 const cleanedConfig = JSON.parse(await readFile(tmpConfig, 'utf8'));
-check('reset cleans bridge groups while retaining non-bridge groups', cleanedConfig.length === 1 && cleanedConfig[0].name === 'Custom Ollama Local');
+check('reset removes legacy and keyed bridge groups but preserves other vendors',
+  cleanedConfig.length === 2 && cleanedConfig[0].name === 'Custom Ollama Local' && cleanedConfig[1].vendor === 'ollama');
 
 const cleanedMcp = JSON.parse(await readFile(tmpMcp, 'utf8'));
 check('reset cleans bridge MCP tools while retaining non-bridge servers', cleanedMcp.servers?.webSearchPrime === undefined && cleanedMcp.servers?.unrelatedCustomServer !== undefined);

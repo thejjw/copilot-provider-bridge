@@ -1,25 +1,16 @@
 import { isDeepStrictEqual } from 'node:util';
 import * as vscode from 'vscode';
 import { catalogStore } from '../catalog/store';
-import { EXTENSION_MARKER, modelToConfig, readConfig, userConfigPath, writeConfig } from '../config';
+import { bridgeProvider, modelToConfig, readConfig, userConfigPath, writeConfig } from '../config';
 import { Logger } from '../utils/logger';
 
 async function planRefresh() {
   const groups = await readConfig();
-  const providers = catalogStore.get().providers;
   const changed: string[] = [];
   const updated = groups.map((group) => {
-    if (group?.vendor !== 'customendpoint') return group;
-
-    // Placeholder keys identify legacy groups even when a catalog entry is renamed.
-    const key = typeof group.apiKey === 'string' ? group.apiKey : undefined;
-    const provider = key?.includes(EXTENSION_MARKER)
-      ? providers.find((p) => key.includes(`${EXTENSION_MARKER}${p.id}.`))
-      : providers.find((p) => p.name === group.name);
+    const provider = bridgeProvider(group);
     if (!provider) return group;
-
-    const apiKey = key?.startsWith('${') ? undefined : key;
-    const models = provider.models.map((model) => modelToConfig(provider, model, apiKey));
+    const models = provider.models.map((model) => modelToConfig(provider, model));
     if (group.apiType === provider.apiType && isDeepStrictEqual(group.models, models)) return group;
 
     changed.push(group.name);

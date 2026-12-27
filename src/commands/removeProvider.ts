@@ -1,10 +1,8 @@
 import * as vscode from 'vscode';
-import { hasAnyBridgeGroup, readConfig, writeConfig } from '../config';
+import { bridgeProvider, hasAnyBridgeGroup, readConfig, writeConfig } from '../config';
 
 /**
  * Remove a previously-added bridge group from chatLanguageModels.json.
- * Refuses to remove groups that weren't created by this extension (the apiKey
- * placeholder contains the `copilot-provider-bridge.` marker).
  */
 export async function removeModelCommand(): Promise<void> {
   const cfg = await readConfig();
@@ -18,7 +16,7 @@ export async function removeModelCommand(): Promise<void> {
 
   const picks = cfg
     .map((g, i) => ({ group: g, index: i }))
-    .filter(({ group }) => group.apiKey.includes('copilot-provider-bridge.'))
+    .filter(({ group }) => bridgeProvider(group))
     .map(({ group, index }) => ({
       label: group.name,
       description: `${group.models.length} model${group.models.length === 1 ? '' : 's'}`,

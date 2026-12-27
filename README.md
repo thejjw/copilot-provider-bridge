@@ -173,8 +173,12 @@ git clone https://github.com/thejjw/copilot-provider-bridge
 cd copilot-provider-bridge
 npm install
 npm run package
-code --install-extension copilot-provider-bridge-0.4.5.vsix
+code --install-extension copilot-provider-bridge-0.4.6.vsix
 ```
+
+### Upgrading from 0.4.5
+
+Choose **Refresh All** to update existing provider groups and replace inline header credentials with VS Code’s `${apiKey}` template. This restores the full catalog selection. To keep a subset, use **Add Model** instead. For a custom catalog, migrate the catalog first.
 
 ### Upgrading from v0.1.0
 
@@ -202,7 +206,7 @@ keys because VS Code SecretStorage data is scoped to the extension ID.
   - **Windows**: `%APPDATA%\Code\User\chatLanguageModels.json`
   - **macOS**: `~/Library/Application Support/Code/User/chatLanguageModels.json`
   - **Linux**: `~/.config/Code/User/chatLanguageModels.json`
-- **Technical Constraint**: Because VS Code's Custom Endpoint system currently reads HTTP request headers directly from this user-scoped file without bridging across extension sandboxes, configured API keys are written into your personal `chatLanguageModels.json` (`Authorization: Bearer <key>`) so that Copilot Chat can dispatch model requests immediately.
+- **Key storage**: Setup writes the API key once in the group’s `apiKey` field in `chatLanguageModels.json`. Model headers use `Bearer ${apiKey}`; VS Code substitutes the group key when sending a request. The group key is still plaintext on disk.
 - **File Scope & Access**:
   - `chatLanguageModels.json` resides exclusively within your local OS user profile, protected by standard OS user account access controls.
   - It is **never committed to any git repository** or shared workspace folder.
@@ -232,7 +236,7 @@ keys because VS Code SecretStorage data is scoped to the extension ID.
 
 ## How it works
 
-1. **Models**: Writes `chatLanguageModels.json` with `vendor: customendpoint`, verified token limits (`maxInputTokens + maxOutputTokens = contextWindow`), model-level thinking configuration, and model-level auth header overrides (`requestHeaders: { "Authorization": "Bearer <apiKey>" }`).
+1. **Models**: Writes `chatLanguageModels.json` with `vendor: customendpoint`, verified token limits (`maxInputTokens + maxOutputTokens = contextWindow`), model-level thinking configuration, and model-level auth header overrides (`requestHeaders: { "Authorization": "Bearer ${apiKey}" }`).
 2. **MCP**: Registers the installed presets with `vscode.lm.registerMcpServerDefinitionProvider`, resolving each `${input:<id>}` placeholder from SecretStorage (or the `<PROVIDER>_API_KEY` environment fallback) into concrete headers/env. A one-time cleanup removes the bridge's own legacy `mcp.json` entries (only while transport/URL/command still match) and leaves customized or unrelated entries untouched.
 3. **Vision Agent**: Built-in Language Model Tool automatically delegates visual tasks from text-only models to your preferred multimodal model backend.
 4. **Usage**: Securely manages keys in extension SecretStorage (`context.secrets`) to poll active quota endpoints in background (Z.ai, DeepSeek, MiniMax, Kimi) and updates the compact status bar item and hover tooltip.
@@ -242,10 +246,11 @@ keys because VS Code SecretStorage data is scoped to the extension ID.
 
 VS Code 1.144 made the **Copilot harness** (a separate Agent Host process) the default for new agent sessions; 1.146 deprecated the Local harness (removal planned for February 2027) and introduced the **Agents window**.
 
-- **Models**: Custom Endpoint models from `chatLanguageModels.json` are served to harness sessions through VS Code's own BYOK bridge; keys are still resolved inside VS Code. VS Code 1.147 adds streaming for these sessions and omits the `truncation` field for OpenAI-compatible servers (e.g. Kimi). Harness requests carry at most 128 tools; extra tools are dropped.
+- **Models**: VS Code serves Custom Endpoint models to the Copilot harness. Check `chat.agentHost.byokModels.enabled` if models are missing.
+- **Remote sessions**: [VS Code 1.150](https://code.visualstudio.com/updates/v1_150) introduced experimental `chat.agentHost.byokModels.directEndpoints.enabled`. Enable it only for trusted hosts: eligible public HTTPS endpoints and their keys are shared with the Agent Host, which calls the provider directly. Models requiring unsupported request options (including some Messages thinking modes) can remain local-only. The bridge does not change these settings.
 - **MCP presets**: Extension-provided servers are forwarded to harness sessions. The bridge registers fully resolved definitions (no `${input:...}`), which harness delivery requires. The resolved keys travel in memory to the Agent Host process and the agent runtime; they are still never written to `mcp.json`.
 - **Vision tool**: Forwarded as a client tool that the model discovers on demand via tool search. Harness sessions may run in a git worktree or without an open folder, so pass **absolute** image paths; a relative path that cannot be found returns an error asking for an absolute one.
-- **Agents window**: It runs its own extension host, and the bridge does not yet declare Agents-window support, so it is off there by default. Models still work there; to get MCP presets and the vision tool, enable the extension for the Agents window (with `extensions.experimental.agentsWindowManagement`). The quota badge only shows in regular windows, since the Agents window has no status bar.
+- **Agents window**: The bridge declares support for the desktop Agents window. Install it in the default profile to use MCP presets and the vision tool there. The quota badge is only visible in editor windows.
 - **Enterprise policy**: `chat.mcp.access` (`none`/`registry`) and the `ChatAllowedMcpServers` / `ChatDeniedMcpServers` policies can block the presets. **Run Diagnostics** reports these settings.
 
 ## Acknowledgements & Font Credits

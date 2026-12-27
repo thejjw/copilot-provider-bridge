@@ -6,7 +6,7 @@ import * as fs from 'node:fs/promises';
 import * as vscode from 'vscode';
 import type { ProviderId } from '../providers';
 import { catalogStore } from '../catalog/store';
-import { readConfig } from '../config';
+import { bridgeProvider, readConfig } from '../config';
 import { Logger } from '../utils/logger';
 
 export async function runDiagnosticsCommand(context: vscode.ExtensionContext): Promise<void> {
@@ -67,9 +67,9 @@ export async function runDiagnosticsCommand(context: vscode.ExtensionContext): P
       let failCount = 0;
 
       for (const group of cfg) {
-        const prov = catalogStore.get().providers.find((p) => group.apiKey.includes(`copilot-provider-bridge.${p.id}.`));
-        const provId = prov?.id;
-        const apiKey = provId ? keyMap.get(provId) : undefined;
+        const prov = bridgeProvider(group);
+        if (!prov) continue;
+        const apiKey = keyMap.get(prov.id);
 
         Logger.info(`\n--- Testing Provider Group: "${group.name}" (vendor: ${group.vendor}, apiType: ${group.apiType}) ---`);
 
@@ -80,6 +80,11 @@ export async function runDiagnosticsCommand(context: vscode.ExtensionContext): P
         }
 
         for (const m of group.models) {
+          // Never send a stored secret to an arbitrary URL from the settings file.
+          if (m.url !== prov.endpointUrl && !prov.models.some((model) => model.url === m.url && model.url)) {
+            Logger.warn(`Skipping ${m.id}: endpoint not in the active provider catalog.`);
+            continue;
+          }
           const startTime = Date.now();
           try {
             Logger.debug(`Probing model "${m.name}" (${m.id}) at ${m.url}...`);

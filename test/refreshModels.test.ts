@@ -40,6 +40,21 @@ it('refreshes all stale groups in one write using the config read after acceptan
   expect(writeConfig).toHaveBeenCalledExactlyOnceWith([first, second, unrelated]);
 });
 
+it('migrates inline credentials without changing a same-name vault-backed endpoint', async () => {
+  const [provider] = PROVIDERS;
+  const current = providerToConfig(provider, provider.models, 'test-key');
+  const legacy = { ...current, models: current.models.map((m) => ({
+    ...m, requestHeaders: { Authorization: 'Bearer test-key' },
+  })) };
+  const foreign = { ...legacy, apiKey: '${input:chat.lm.secret.other}' };
+  vi.mocked(readConfig).mockResolvedValue([foreign, legacy]);
+  showInformationMessage.mockResolvedValueOnce('Refresh All');
+
+  await onDidChange.mock.calls[0][0]();
+
+  expect(writeConfig).toHaveBeenCalledExactlyOnceWith([foreign, current]);
+  expect(current.models[0].requestHeaders?.Authorization).toBe('Bearer ${apiKey}');
+});
 it('does not write when dismissed or repeat the same offer on reload', async () => {
   const [provider] = PROVIDERS;
   vi.mocked(readConfig).mockResolvedValue([providerToConfig(provider, [])]);

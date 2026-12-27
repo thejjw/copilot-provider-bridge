@@ -14,8 +14,7 @@ import {
   fetchZaiUsage,
 } from './fetchers';
 import { getDatatypeIcon, getPieGlyph, type UsageReport, type UsageStatus } from './types';
-import { readConfig } from '../config';
-import { catalogStore } from '../catalog/store';
+import { findGroupIndex, readConfig } from '../config';
 import { Logger } from '../utils/logger';
 
 const POLL_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
@@ -203,20 +202,7 @@ export class UsageStatusBarManager {
     try {
       const config = await readConfig();
 
-      // Match config groups to providers by the bridge marker embedded in the apiKey
-      // (e.g. "${input:copilot-provider-bridge.kimi.apiKey}"), falling back to the exact
-      // catalog display name. Substring name matching was dropped: it false-positives on
-      // user-created groups that merely mention a provider name.
-      const findGroup = (providerId: string) => {
-        // Marker prefix first (stable identity), then exact display name from the
-        // effective catalog so user-renamed providers still match after a rename.
-        const marker = `copilot-provider-bridge.${providerId}.`;
-        const displayName = catalogStore.get().providers.find((p) => p.id === providerId)?.name;
-        return config.find(
-          (g) => g.apiKey.includes(marker) || (displayName !== undefined && g.name === displayName)
-        );
-      };
-
+      const findGroup = (id: string) => config[findGroupIndex(config, id)];
       const zaiGroup = findGroup('zai');
       const dsGroup = findGroup('deepseek');
       const mmGroup = findGroup('minimax');

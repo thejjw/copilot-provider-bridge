@@ -2,7 +2,7 @@
   "name": "copilot-provider-bridge",
   "displayName": "Copilot Provider Bridge",
   "description": "Enables VS Code Copilot AI features for users via their existing third-party AI coding plans and LLM subscriptions.",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "publisher": "thejjw",
   "license": "zlib-acknowledgement",
   "repository": {
@@ -38,6 +38,11 @@
   ],
   "icon": "media/icon.png",
   "main": "dist/extension.js",
+  "capabilities": {
+    "agentsWindow": {
+      "supported": true
+    }
+  },
   "activationEvents": [
     "onStartupFinished",
     "onMcpCollection:copilot-provider-bridge-mcp",

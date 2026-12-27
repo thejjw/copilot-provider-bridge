@@ -20,7 +20,7 @@ export interface ConfigModel {
   thinking?: boolean;
   supportsReasoningEffort?: string[];
   reasoningEffortFormat?: 'messages' | 'chat-completions' | 'responses';
-  /** Model-level custom headers (e.g. Authorization: Bearer <key>). */
+  /** VS Code substitutes the group key into header templates at request time. */
   requestHeaders?: Record<string, string>;
 }
 
@@ -70,7 +70,7 @@ export async function writeConfig(cfg: ConfigFile): Promise<void> {
 }
 
 /** Build a ConfigModel entry for one provider model. */
-export function modelToConfig(p: Provider, m: ProviderModel, apiKey?: string): ConfigModel {
+export function modelToConfig(p: Provider, m: ProviderModel): ConfigModel {
   const model: ConfigModel = {
     id: m.id,
     name: m.name,
@@ -92,13 +92,8 @@ export function modelToConfig(p: Provider, m: ProviderModel, apiKey?: string): C
   }
   const rawHeaders = m.requestHeaders ?? p.requestHeaders;
   if (rawHeaders && Object.keys(rawHeaders).length > 0) {
-    const headers: Record<string, string> = { ...rawHeaders };
-    if (apiKey) {
-      for (const k of Object.keys(headers)) {
-        headers[k] = headers[k].replace('${apiKey}', apiKey);
-      }
-    }
-    model.requestHeaders = headers;
+    // Direct Agent Host routes recognize auth templates, not embedded credentials.
+    model.requestHeaders = rawHeaders;
   }
   return model;
 }
@@ -110,20 +105,29 @@ export function providerToConfig(p: Provider, models: ProviderModel[], apiKey?: 
     vendor: 'customendpoint',
     apiType: p.apiType,
     apiKey: apiKey ?? `\${input:${p.secretInput}}`,
-    models: models.map((m) => modelToConfig(p, m, apiKey)),
+    models: models.map((m) => modelToConfig(p, m)),
   };
+}
+
+/** Ignore other vendors and discovered groups without an explicit model list. */
+export function bridgeProvider(group: ConfigGroup): Provider | undefined {
+  if (group?.vendor !== 'customendpoint' || typeof group.apiKey !== 'string' || !Array.isArray(group.models)) return;
+  const providers = catalogStore.get().providers;
+  if (group.apiKey.startsWith('${input:' + EXTENSION_MARKER)) {
+    return providers.find((p) => group.apiKey === '${input:' + EXTENSION_MARKER + p.id + '.apiKey}');
+  }
+  // VS Code's own vault references belong to user-managed endpoints.
+  if (group.apiKey.startsWith('${')) return;
+  return providers.find((p) => p.name === group.name && group.models.every((m) =>
+    m.url === p.endpointUrl || p.models.some((model) => model.url && model.url === m.url)));
 }
 
 /** Find the index of the group we previously wrote for `providerId`, or -1. */
 export function findGroupIndex(cfg: ConfigFile, providerId: ProviderId): number {
-  return cfg.findIndex(
-    (g) =>
-      g.apiKey.includes(`${EXTENSION_MARKER}${providerId}.`) ||
-      catalogStore.get().providers.some((p) => p.id === providerId && g.name === p.name)
-  );
+  return cfg.findIndex((group) => bridgeProvider(group)?.id === providerId);
 }
 
 /** Returns true if any group in the file was written by this extension. */
 export function hasAnyBridgeGroup(cfg: ConfigFile): boolean {
-  return cfg.some((g) => g.apiKey.includes(EXTENSION_MARKER) || catalogStore.get().providers.some((p) => g.name === p.name));
+  return cfg.some(bridgeProvider);
 }
