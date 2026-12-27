@@ -31,6 +31,7 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-max` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-flash` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 1,000,000 | 65,536 | Yes | Yes |
+| **Google Gemini** | Free tier / Payg (opt-in) | OpenAI | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | `gemini-3.5-flash-lite`, `gemini-4-hydrogen`, `gemini-helium` | 1,048,576 | 65,536 | Yes | Yes |
 | **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto`, `openrouter/auto-code` | 200K–2M | 16K–64K | `low`, `medium`, `high` (auto) | Yes |
 | ~~**NVIDIA NIM**~~ | ~~API Plan / Payg~~ | ~~OpenAI~~ | ~~`https://integrate.api.nvidia.com/v1/chat/completions`~~ | ~~`moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`~~ | ~~256K–1M~~ | ~~16K–128K~~ | ~~Model dependent~~ | ~~All except Laguna and Ultra~~ |
 
@@ -44,7 +45,7 @@ Token limits are client budgets. Access depends on the subscription tier, especi
 
 [Google lists free-tier input and output](https://ai.google.dev/gemini-api/docs/pricing) for `gemini-4-hydrogen` (coding and agent tasks), `gemini-helium` (general reasoning) and `gemini-3.5-flash-lite` (quick, lightweight tasks).[^gemini-limits] Check your [project’s billing tier](https://aistudio.google.com/api-keys) and [model quotas](https://aistudio.google.com/rate-limit) first. A zero prepaid balance does not rule out postpaid charges. Google may use free-tier prompts and responses to improve its products.
 
-Gemini is **not enabled by default**. To try it, add a provider with `id: "gemini"` to your [custom catalog](#editable-provider-catalog). Use `apiType: "chat-completions"` and `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`. Put the model you want to test first in `models`, then run **Add Model**. Enter your key there or use `GEMINI_API_KEY`; don’t put the key in the catalog.
+In **Quick Setup**, check **Google Gemini** (unchecked by default). Enter your Google AI Studio key or press Enter to use a detected `GEMINI_API_KEY`. Setup tests Flash-Lite and adds all three models. To choose a subset, use **Add Model** instead. If your custom catalog replaces the `providers` list, [migrate your catalog](#editable-provider-catalog) to include Gemini.
 
 ### New model not showing in Copilot?
 

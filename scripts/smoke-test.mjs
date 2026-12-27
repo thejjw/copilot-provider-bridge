@@ -322,8 +322,25 @@ check('qwen3.8-flash is present', qwenGroup.models.some((m) => m.id === 'qwen3.8
 const qwenFlash = qwenGroup.models.find((m) => m.id === 'qwen3.8-flash');
 check('qwen3.8-flash has vision and thinking enabled', qwenFlash?.vision === true && qwenFlash?.thinking === true);
 check('qwen3.8-flash contextWindow sum is 1,000,000', qwenFlash?.maxInputTokens + qwenFlash?.maxOutputTokens === 1000000);
-// Google Gemini check (disabled for now)
-check('Google Gemini is disabled in active PROVIDERS list', !providers.some((p) => p.id === 'gemini'));
+const gemini = providers.find((p) => p.id === 'gemini');
+const geminiGroup = providerToConfig(gemini, gemini.models, 'test-key');
+check('Gemini validates Flash-Lite first and offers Hydrogen and Helium',
+  geminiGroup.models[0].id === 'gemini-3.5-flash-lite' &&
+  ['gemini-4-hydrogen', 'gemini-helium'].every((id) => geminiGroup.models.some((m) => m.id === id)));
+check('Gemini uses Google OpenAI-compatible chat with templated authorization',
+  geminiGroup.models.every((m) => m.url === 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' &&
+    m.apiType === 'chat-completions' && m.requestHeaders?.Authorization === 'Bearer ${apiKey}'));
+const originalPick = mockVscode.window.showQuickPick;
+try {
+  let choices;
+  mockVscode.window.showQuickPick = async (items) => { choices = items; };
+  await moduleScope.exports.quickSetupCommand();
+  check('Quick Setup leaves Gemini unchecked and keeps other defaults selected',
+    choices.some((item) => item.provider.id === 'gemini' && !item.picked) &&
+    choices.filter((item) => item.provider.id !== 'gemini').every((item) => item.picked));
+} finally {
+  mockVscode.window.showQuickPick = originalPick;
+}
 // OpenRouter checks
 const orGroup = providerToConfig(providers.find((p) => p.id === 'openrouter'), providers.find((p) => p.id === 'openrouter').models);
 check('Auto Code uses the router token budget', orGroup.models.some((m) => m.id === 'openrouter/auto-code' && m.maxInputTokens + m.maxOutputTokens === 2000000));
@@ -609,7 +626,7 @@ try {
   check('validateProviderKey returns ok: false with error message on 401', invalidRes.ok === false && invalidRes.message.includes('token expired'));
 
   globalThis.fetch = async () => ({ ok: false, status: 429, text: async () => '{}' });
-  const quota = await validateProviderKey({ ...providers[0], id: 'gemini' }, 'test-key');
+  const quota = await validateProviderKey(gemini, 'test-key');
   check('Gemini quota errors point to project limits and free-tier alternatives',
     !quota.ok && ['aistudio.google.com/rate-limit', 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash-lite']
       .every((hint) => quota.message?.includes(hint)));

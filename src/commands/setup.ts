@@ -90,7 +90,7 @@ export async function quickSetupCommand(context?: vscode.ExtensionContext): Prom
       label: p.name,
       description: `${p.models.length} verified model${p.models.length === 1 ? '' : 's'} (${p.apiType})`,
       detail: p.description,
-      picked: true,
+      picked: p.id !== 'gemini',
       provider: p,
     })),
     {
