@@ -27,7 +27,7 @@
 //      - Asserts status bar text is ultra-minimal (only single pie glyph or balance number).
 //      - Asserts hover tooltip renders all details and error messages.
 //   5. Vision Agent Tool & Backends:
-//      - Asserts VISION_BACKENDS has 9 backends (GLM-4.6V, GLM-5V-Turbo, GLM-5.3-Flash, Gemini Flash/Pro, DeepSeek Flash, MiniMax M3.1 Flash, Kimi K3.1 Pro, Qwen 3.8 Max, NVIDIA NIM).
+//      - Checks vision backend wire IDs against the corresponding chat models.
 //      - Asserts CopilotProviderBridgeVisionTool.toolId is provider_bridge_analyze_visual.
 //      - Asserts tool resolution falls back gracefully when keys are missing or preferred is selected.
 //   6. Packaged .vsix existence and non-zero size.
@@ -202,7 +202,7 @@ for (const p of providers) {
     check(`[${p.id}/${cfgM.id}] apiType is valid`, cfgM.apiType === 'messages' || cfgM.apiType === 'chat-completions');
   }
 }
-check('total models verified across all active providers', totalModelsChecked === 24, `total=${totalModelsChecked}`);
+check('all catalog models serialized', totalModelsChecked === providers.reduce((sum, p) => sum + p.models.length, 0));
 
 const testCfg = [providerToConfig(providers[0], [providers[0].models[0]], 'old-key')];
 const existingIdx = findGroupIndex(testCfg, providers[0].id);
@@ -281,14 +281,15 @@ check('MiniMax vision backend model matches the provider model id', mmVision?.mo
 // MiniMax-M4: listed first (picker default), MiniMax's recommended 512K client window with
 // 128K output per MiniMax's OpenCode M-Plan setup
 const mmM4 = mmGroup.models.find((m) => m.id === 'MiniMax-M4');
-check('MiniMax group lists exactly M4 then M3.1-Flash', mmGroup.models.map((m) => m.id).join(',') === 'MiniMax-M4,MiniMax-M3.1-Flash', mmGroup.models.map((m) => m.id).join(','));
+check('MiniMax uses its own case-sensitive DeepSeek ID and endpoint', mmGroup.models.some((m) =>
+  m.id === 'DeepSeek-Flash' && m.url === 'https://api.minimax.io/anthropic/v1/messages'));
 check('MiniMax-M4 uses the 512K client window (384K in / 128K out)', mmM4?.maxInputTokens === 393216 && mmM4?.maxOutputTokens === 131072, `in=${mmM4?.maxInputTokens} out=${mmM4?.maxOutputTokens}`);
 check('MiniMax-M4 has vision, tools and thinking enabled', mmM4?.vision === true && mmM4?.toolCalling === true && mmM4?.thinking === true);
-check('MiniMax-M4 reasoning effort is [low, medium, high, max]', JSON.stringify(mmM4?.supportsReasoningEffort) === JSON.stringify(['low', 'medium', 'high', 'max']), JSON.stringify(mmM4?.supportsReasoningEffort));
+check('MiniMax models offer xhigh effort', mmGroup.models.every((m) => m.supportsReasoningEffort?.includes('xhigh')));
 
 // Kimi bare model ID check
 const kimiGroup = providerToConfig(providers.find((p) => p.id === 'kimi'), providers.find((p) => p.id === 'kimi').models);
-check('Kimi has exactly 4 models', kimiGroup.models.length === 4, `got ${kimiGroup.models.length}`);
+check('Kimi omits deprecated K3 variants', !kimiGroup.models.some((m) => ['k3', 'k3-256k'].includes(m.id)));
 const k3_1 = kimiGroup.models.find((m) => m.id === 'k3.1-pro');
 check('Kimi model id is bare k3.1-pro (not k3.1-pro[1m])', k3_1?.id === 'k3.1-pro', `got ${k3_1?.id}`);
 check('Kimi k3.1-pro contextWindow sum is 1,048,576', k3_1?.maxInputTokens + k3_1?.maxOutputTokens === 1048576);
@@ -297,14 +298,12 @@ check('Kimi k3.1-pro reasoning effort levels are explicitly [low, high, max]',
   JSON.stringify(k3_1?.supportsReasoningEffort)
 );
 check('Kimi k3.1-pro thinking is true', k3_1?.thinking === true);
-const k3_256k = kimiGroup.models.find((m) => m.id === 'k3-256k');
-check('Kimi k3-256k contextWindow sum is 262,144', k3_256k?.maxInputTokens + k3_256k?.maxOutputTokens === 262144);
-check('Kimi k3-256k reasoning effort levels are explicitly [low, high, max]',
-  JSON.stringify(k3_256k?.supportsReasoningEffort) === JSON.stringify(['low', 'high', 'max']),
-  JSON.stringify(k3_256k?.supportsReasoningEffort)
-);
+for (const id of ['k3.2-flash', 'k3.1-pro-highspeed']) {
+  const model = kimiGroup.models.find((m) => m.id === id);
+  check(`${id} supports 1M vision and max effort`, model?.vision && model.maxInputTokens + model.maxOutputTokens === 1048576 && model.supportsReasoningEffort?.includes('max'));
+}
 const kimiCoding = kimiGroup.models.find((m) => m.id === 'kimi-for-coding');
-check('Kimi kimi-for-coding contextWindow sum is 262,144', kimiCoding?.maxInputTokens + kimiCoding?.maxOutputTokens === 262144);
+check('Kimi coding alias supports 1M context', kimiCoding?.maxInputTokens + kimiCoding?.maxOutputTokens === 1048576);
 check('Kimi kimi-for-coding thinking is true', kimiCoding?.thinking === true);
 const kimiHighSpeed = kimiGroup.models.find((m) => m.id === 'kimi-for-coding-highspeed');
 check('Kimi kimi-for-coding-highspeed contextWindow sum is 262,144', kimiHighSpeed?.maxInputTokens + kimiHighSpeed?.maxOutputTokens === 262144);
@@ -313,6 +312,9 @@ check('Kimi kimi-for-coding-highspeed thinking is true', kimiHighSpeed?.thinking
 const qwenGroup = providerToConfig(providers.find((p) => p.id === 'qwen'), providers.find((p) => p.id === 'qwen').models);
 check('qwen3.7-max is removed', !qwenGroup.models.some((m) => m.id === 'qwen3.7-max'));
 check('qwen3.7-plus is removed', !qwenGroup.models.some((m) => m.id === 'qwen3.7-plus'));
+for (const id of ['qwen4-max', 'qwen4-35b-a3b']) {
+  check(`${id} supports 256K output and vision`, qwenGroup.models.some((m) => m.id === id && m.vision && m.maxOutputTokens === 262144));
+}
 check('qwen3.8-max is present', qwenGroup.models.some((m) => m.id === 'qwen3.8-max'));
 check('qwen3.8-flash is present', qwenGroup.models.some((m) => m.id === 'qwen3.8-flash'));
 const qwenFlash = qwenGroup.models.find((m) => m.id === 'qwen3.8-flash');
@@ -331,13 +333,12 @@ check('openrouter/free contextWindow sum is 128,000', orFree?.maxInputTokens + o
 
 // NVIDIA NIM checks
 const nvGroup = providerToConfig(providers.find((p) => p.id === 'nvidia'), providers.find((p) => p.id === 'nvidia').models);
-check('NVIDIA NIM has exactly 7 models', nvGroup.models.length === 7, `got ${nvGroup.models.length}`);
-check('meta/muse-glimmer-30b is present with vision: true', nvGroup.models.some((m) => m.id === 'meta/muse-glimmer-30b' && m.vision === true));
-check('thinkingmachines/inkling is present with vision: true and thinking: true', nvGroup.models.some((m) => m.id === 'thinkingmachines/inkling' && m.vision === true && m.thinking === true));
+for (const id of ['moonshotai/kimi-k3.1-pro', 'z-ai/glm-5.3-flash', 'thinkingmachines/inkling-2-small',
+  'minimaxai/minimax-m3.1-flash', 'nvidia/nemotron-3.5-super-vl-120b-a12b']) {
+  check(`${id} supports NIM vision and tools`, nvGroup.models.some((m) => m.id === id && m.vision && m.toolCalling));
+}
 check('poolside/laguna-xs-2.1 is present', nvGroup.models.some((m) => m.id === 'poolside/laguna-xs-2.1'));
-check('minimaxai/minimax-m3 is present with 1M context', nvGroup.models.some((m) => m.id === 'minimaxai/minimax-m3' && m.maxInputTokens + m.maxOutputTokens === 1000000));
 check('nvidia/nemotron-3-ultra-550b-a55b is present with 1M context', nvGroup.models.some((m) => m.id === 'nvidia/nemotron-3-ultra-550b-a55b' && m.maxInputTokens + m.maxOutputTokens === 1000000));
-check('nvidia/nemotron-3-super-120b-a12b is present with 1M context', nvGroup.models.some((m) => m.id === 'nvidia/nemotron-3-super-120b-a12b' && m.maxInputTokens + m.maxOutputTokens === 1000000));
 check('MCP_PRESETS exported and has 5 presets', Array.isArray(mcpPresets) && mcpPresets.length === 5, `length=${mcpPresets?.length}`);
 
 const mcpPresetIds = mcpPresets.map((p) => p.id);
@@ -532,7 +533,11 @@ await sbManager.setPinnedProvider('gemini');
 check('no-metric model status bar text is strictly "Copilot-Provider-Bridge"', mockStatusBarItem.text === 'Copilot-Provider-Bridge', `got "${mockStatusBarItem.text}"`);
 
 console.log('\n-- 6. Vision Agent Tool & Backends --');
-check('VISION_BACKENDS exported and has 9 options', Array.isArray(VISION_BACKENDS) && VISION_BACKENDS.length === 9, `length=${VISION_BACKENDS?.length}`);
+for (const backend of VISION_BACKENDS.filter((b) => ['qwen', 'nvidia'].includes(b.providerId))) {
+  const group = backend.providerId === 'qwen' ? qwenGroup : nvGroup;
+  check(`${backend.id} routes to a current vision endpoint`, group.models.some((m) =>
+    m.id === backend.model && m.vision && m.url === backend.endpointUrl));
+}
 check('GLM-5.3-Flash backend present (openai apiType)', VISION_BACKENDS.some((b) => b.id === 'glm-5.3-flash' && b.apiType === 'openai'));
 check('DeepSeek Flash backend present (anthropic apiType)', VISION_BACKENDS.some((b) => b.id === 'deepseek-flash' && b.apiType === 'anthropic'));
 check('Kimi vision backend targets k3.1-pro', VISION_BACKENDS.some((b) => b.providerId === 'kimi' && b.model === 'k3.1-pro'));

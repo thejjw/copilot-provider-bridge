@@ -6,7 +6,7 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 
 1. **Quick Setup Wizard**: On first install (or via Command Palette), guides you through selecting your coding plans and companion MCP tools in one streamlined flow.
 2. **Language Models**: Wires Anthropic-Messages and OpenAI-compatible coding plans into VS Code Copilot Chat's model picker via `%APPDATA%\Code\User\chatLanguageModels.json` (Windows) / `~/.config/Code/User/chatLanguageModels.json` (Linux) / `~/Library/Application Support/Code/User/chatLanguageModels.json` (macOS).
-3. **Built-in Vision Agent Tool**: Allows pure text-only models (like `GLM-4.7` and `DeepSeek V4 Pro`) to automatically delegate screenshot, UI mockup, and diagram inspection to any configured multimodal backend (`GLM-4.6V`, `GLM-5V-Turbo`, `Gemini 2.5 Flash`, `MiniMax M3.1 Flash`, `Kimi K3.1 Pro`, `Qwen 3.8 Max`).
+3. **Built-in Vision Agent Tool**: Allows pure text-only models (like `GLM-4.7` and `DeepSeek V4 Pro`) to automatically delegate screenshot, UI mockup, and diagram inspection to any configured multimodal backend (`GLM-4.6V`, `GLM-5V-Turbo`, `MiniMax M3.1 Flash`, `Kimi K3.1 Pro`, `Qwen 4 Max`).
 4. **Companion MCP Tools**: Registers verified MCP tool presets (`web-search-prime`, `web-reader`, `zread`, `zai-mcp-server`, `minimax-mcp`) through VS Code's `lm.registerMcpServerDefinitionProvider` API. Keys are resolved from SecretStorage at registration time, so the same tools are available in Copilot chat **and** Copilot agent sessions - no `mcp.json` edits and no `${input:...}` prompts.
 5. **Status Bar Quota Indicator & Rich Dashboard Tooltip**:
    - **Status Bar**: Renders bundled offline **Datatype pie chart icons** with exact 1% granularity (`$(copilot-provider-bridge-p<pct>) <pct>%`) for percentage plans (Z.ai, Kimi) or exact balance (e.g. `¥123.45`) for currency models. The badge shows only the provider you **explicitly select** — VS Code exposes no API to detect which chat model is active, so there is deliberately no auto-select guessing. When no provider is selected, a neutral placeholder is shown and the hover tooltip still lists all configured plans.
@@ -22,20 +22,22 @@ Enables **VS Code Copilot AI features** for users via existing third-party AI co
 | **Z.ai GLM** | Coding Plan (Sub) | Anthropic | `https://api.z.ai/api/anthropic/v1/messages` | `glm-4.7` | 202,752 (~200K) | 65,535 (64K) | Forced Thinking | No |
 | **Z.ai GLM** | Coding Plan (Sub) | OpenAI | `https://api.z.ai/api/coding/paas/v4/chat/completions` | `glm-5v-turbo` | 202,752 (~200K) | 131,072 (128K) | Dynamic Thinking | Yes |
 | **DeepSeek** | Top-up / Payg | Anthropic | `https://api.deepseek.com/anthropic/v1/messages` | `deepseek-v4-pro`, `deepseek-flash` | 1,000,000 (1M) | 393,216 (384K) | `low`, `medium`, `high` | Yes (`deepseek-flash`) |
-| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M4` | 524,288 (512K)\* | 131,072 (128K) | `low`, `medium`, `high`, `max` | Yes |
-| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M3.1-Flash` | 524,288 (512K)\* | 131,072 (128K) | `low`, `medium`, `high`, `max` | Yes |
-| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3.1-pro` | 1,048,576 (1M) | 131,072 (128K) | `low`, `high`, `max` | Yes |
-| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3-256k` | 262,144 (256K) | 65,536 (64K) | `low`, `high`, `max` | Yes |
-| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `kimi-for-coding` | 262,144 (256K) | 65,536 (64K) | Forced Thinking | Yes |
-| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `kimi-for-coding-highspeed` | 262,144 (256K) | 65,536 (64K) | Forced Thinking (6× Speed) | Yes |
+| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `MiniMax-M4`, `MiniMax-M3.1-Flash` | 524,288 (512K)\* | 131,072 (128K) | low, medium, high, xhigh, max | Yes |
+| **MiniMax** | Token Plan (Sub) | Anthropic | `https://api.minimax.io/anthropic/v1/messages` | `DeepSeek-Flash` | 1,000,000 | 393,216 | low, medium, high, xhigh, max | Yes |
+| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `k3.1-pro`, `k3.2-flash`, `k3.1-pro-highspeed` | 1,048,576 | 131,072 | low, high, max | Yes |
+| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `kimi-for-coding` | 1,048,576 | 32,768 | low, high, max | Yes |
+| **Kimi** | Code Plan (Sub) | Anthropic | `https://api.kimi.com/coding/v1/messages` | `kimi-for-coding-highspeed` | 262,144 | 32,768 | Forced Thinking | Yes |
+| **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen4-max`, `qwen4-35b-a3b` | 1,000,000 | 262,144 | low, high, xhigh | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-max` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.8-flash` | 1,000,000 (1M) | 131,072 (128K) | `low`, `medium`, `high` | Yes |
 | **Qwen Token Plan** | Token Plan (Sub) | Anthropic | `https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1/messages` | `qwen3.6-flash` | 128,000 (128K) | 16,384 (16K) | No | No |
 | ~~**Google Gemini**~~ | ~~*Top-up / Payg*~~ | ~~*OpenAI*~~ | ~~`https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`~~ | ~~`gemini-3.7-flash`, `gemini-2.5-flash`~~ | ~~1M~~ | ~~64K~~ | *Disabled for now — requires Google AI Studio billing quota* | ~~Yes~~ |
 | **OpenRouter** | Router / Payg / Free | OpenAI | `https://openrouter.ai/api/v1/chat/completions` | `openrouter/free` (Zero-cost), `openrouter/auto` | 128K–200K | 16K | `low`, `medium`, `high` (auto) | Yes |
-| **NVIDIA NIM** | API Plan / Payg | OpenAI | `https://integrate.api.nvidia.com/v1/chat/completions` | `meta/muse-glimmer-30b`, `z-ai/glm-5.2`, `thinkingmachines/inkling`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3-super-120b-a12b` | 128K–1M | 16K–128K | `low`, `medium`, `high` (M3) | Yes (Muse, Inkling, M3) |
+| **NVIDIA NIM** | API Plan / Payg | OpenAI | `https://integrate.api.nvidia.com/v1/chat/completions` | `moonshotai/kimi-k3.1-pro`, `z-ai/glm-5.3-flash`, `thinkingmachines/inkling-2-small`, `poolside/laguna-xs-2.1`, `minimaxai/minimax-m3.1-flash`, `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/nemotron-3.5-super-vl-120b-a12b` | 256K–1M | 16K–128K | Model dependent | All except Laguna and Ultra |
 
 \* MiniMax models support 1M tokens; the bundled catalog uses MiniMax's recommended 512K client window, which [MiniMax measured](https://platform.minimax.io/docs/m-plan/codex#context-window-512k) at about 20% lower charges with no clear quality difference. Raise `contextWindow` in a custom catalog file if a task needs the full 1M.
+
+Token limits are client budgets. Access depends on the subscription tier, especially for [Kimi Highspeed and 1M context](https://www.kimi.com/code/docs/en/kimi-code/models). Check [MiniMax](https://platform.minimax.io/docs/m-plan/faq), [Qwen Token Plan](https://www.alibabacloud.com/help/en/model-studio/token-plan-product-updates) and the [live NVIDIA catalog](https://integrate.api.nvidia.com/v1/models) for availability.
 
 ### New model not showing in Copilot?
 
@@ -59,9 +61,9 @@ When using a text-only model (like `GLM-4.7` or `DeepSeek V4 Pro`), the built-in
 | ~~**Gemini 3.7 Flash**~~ | ~~Google~~ | ~~OpenAI Chat~~ | *Disabled for now — requires Google AI Studio billing quota* |
 | **MiniMax M3.1 Flash** | MiniMax | OpenAI Chat | 1M context multimodal model |
 | **Kimi K3.1 Pro** | Moonshot | Anthropic Messages | 1M context multimodal model |
-| **Qwen 3.8 Max** | Alibaba | Anthropic Messages | Flagship multimodal model |
-| **Muse Glimmer 30B** | NVIDIA / Meta | OpenAI Chat | High-speed 131K vision model on NVIDIA NIM |
-| **Inkling** | NVIDIA / TM | OpenAI Chat | Vision and reasoning model on NVIDIA NIM |
+| **Qwen 4 Max** | Alibaba | Anthropic Messages | Flagship multimodal model |
+| **Kimi K3.1 Pro** | NVIDIA / Moonshot | OpenAI Chat | 1M vision model on NVIDIA NIM |
+| **Inkling 2 Small** | NVIDIA / TM | OpenAI Chat | Vision and reasoning model on NVIDIA NIM |
 
 Switch your preferred vision model at any time with **`Copilot Provider Bridge: Select Vision Agent Model`**.
 
@@ -92,7 +94,7 @@ Copilot Provider Bridge configures models for VS Code's native BYOK engine (`cha
 
 ### 2. Vision & Multimodal Inputs (Text-Only vs. Multimodal Models)
 - **Native Multimodal Models (`vision: true`)**:
-  - Models like `glm-5.4`, `glm-5.3-flash`, `glm-5v-turbo`, `deepseek-flash`, `MiniMax-M4`, `MiniMax-M3.1-Flash`, `k3.1-pro`, `qwen3.8-max`, `qwen3.8-flash`, `gemini-3.7-flash`, `gemini-2.5-pro`, and `gemini-2.5-flash` natively support image inputs.
+  - Models such as `glm-5.4`, `deepseek-flash`, `MiniMax-M4`, `k3.2-flash` and `qwen4-max` accept image inputs directly.
   - You can drag-and-drop screenshots, mockups, and images directly into the chat prompt. The image payload is forwarded directly to the provider's multimodal endpoint.
 - **Text-Only Coding Models (`vision: false`) + Vision Agent Tool**:
   - Frontier coding models like `glm-4.7`, `deepseek-v4-pro`, and `qwen3.6-flash` are text-specialized.

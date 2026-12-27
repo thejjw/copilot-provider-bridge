@@ -19,6 +19,7 @@ describe('isChatModel filter', () => {
       limit: { context: 1000000, output: 131072 },
     };
     expect(isChatModel(valid)).toBe(true);
+    expect(isChatModel({ ...valid, status: 'deprecated' })).toBe(false);
   });
 
   it('accepts multimodal models with text input and output', () => {

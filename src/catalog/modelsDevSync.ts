@@ -21,6 +21,7 @@ export interface ModelsDevModelModalities {
 }
 
 export interface ModelsDevModel {
+  status?: string;
   id: string;
   name?: string;
   description?: string;
@@ -124,6 +125,8 @@ export interface ProviderDiffReport {
  * Valid chat/coding models must have text in both input and output modalities and context > 0.
  */
 export function isChatModel(raw: ModelsDevModel): boolean {
+  // Do not offer retired IDs again after a catalog upgrade.
+  if (raw.status === 'deprecated') return false;
   const inputMods = raw.modalities?.input ?? [];
   const outputMods = raw.modalities?.output ?? [];
   const context = raw.limit?.context ?? 0;
